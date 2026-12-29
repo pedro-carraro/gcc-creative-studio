@@ -26,4 +26,8 @@ resource "google_artifact_registry_repository" "cstudio_repo" {
     component = "artifact-registry"
     region    = var.region
   })
+
+  lifecycle {
+    ignore_changes = [repository_id, description]
+  }
 }

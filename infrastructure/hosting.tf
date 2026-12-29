@@ -1,9 +1,15 @@
 
+# Associates Firebase with the GCP project
+resource "google_firebase_project" "default" {
+  provider = google-beta
+  project  = var.project_id
+}
+
 # Creates the Firebase Hosting site to deploy to
 resource "google_firebase_hosting_site" "frontend" {
   provider = google-beta
   project  = var.project_id
-  site_id  = var.firebase_site_id
+  site_id  = var.firebase_site_id != "" ? var.firebase_site_id : var.project_id
 }
 
 # Conditionally map the Custom Domain if provided

@@ -10,6 +10,7 @@ resource "random_id" "db_name_suffix" {
 
 # --- The Secret Manager Container ---
 resource "google_secret_manager_secret" "db_secret" {
+  provider  = google-beta
   secret_id = "${var.resource_prefix}-${var.environment}-db-password"
   project   = var.project_id
 
@@ -20,11 +21,19 @@ resource "google_secret_manager_secret" "db_secret" {
       }
     }
   }
+
+  lifecycle {
+    ignore_changes = [secret_id, replication]
+  }
 }
 
 resource "google_secret_manager_secret_version" "db_secret_version" {
   secret      = google_secret_manager_secret.db_secret.id
   secret_data = random_password.db_pass.result
+
+  lifecycle {
+    ignore_changes = [secret, secret_data]
+  }
 }
 
 resource "google_sql_database_instance" "default" {
@@ -38,6 +47,10 @@ resource "google_sql_database_instance" "default" {
     tier              = var.db_tier
     edition           = length(regexall("^db-perf-optimized", var.db_tier)) > 0 ? "ENTERPRISE_PLUS" : "ENTERPRISE"
     availability_type = var.db_availability_type
+
+    data_cache_config {
+      data_cache_enabled = length(regexall("^db-perf-optimized", var.db_tier)) > 0
+    }
 
     # Enable IAM Authentication for better security
     database_flags {
@@ -72,9 +85,9 @@ resource "google_sql_database_instance" "default" {
 
   lifecycle {
     # Prevent accidental destruction of production data
-    prevent_destroy = false
+    prevent_destroy = true
     # Ignore disk_size changes if auto-resize has grown the disk beyond the TF value
-    ignore_changes = [settings[0].disk_size]
+    ignore_changes = [name, settings[0].disk_size]
   }
 }
 
@@ -89,4 +102,8 @@ resource "google_sql_user" "app_user" {
   instance = google_sql_database_instance.default.name
   project  = var.project_id
   password = random_password.db_pass.result
+
+  lifecycle {
+    ignore_changes = [name, password]
+  }
 }

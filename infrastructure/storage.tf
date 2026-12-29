@@ -35,7 +35,7 @@ resource "google_storage_bucket" "genmedia" {
 }
 
 resource "google_service_account" "bucket_reader_sa" {
-  account_id   = "cs-${var.environment}-bkt-reader"
+  account_id   = "cs-${var.environment}-read"
   display_name = "SA for reading GenMedia (${var.environment}) bucket"
 }
 
@@ -58,6 +58,7 @@ locals {
 
 # Create the "shell" for each secret in the specified application list
 resource "google_secret_manager_secret" "app_secrets" {
+  provider = google-beta
   for_each = local.all_secrets
 
   project   = var.project_id
@@ -76,6 +77,10 @@ resource "google_secret_manager_secret" "app_secrets" {
     managed_by = "terraform"
   })
 
+  lifecycle {
+    ignore_changes = [replication]
+  }
+
   depends_on = [google_project_service.apis]
 }
 
@@ -89,7 +94,7 @@ resource "google_secret_manager_secret_version" "app_secrets_placeholder" {
   secret_data = "placeholder_value_waiting_for_bootstrap_sh"
 
   lifecycle {
-    ignore_changes = [secret_data]
+    ignore_changes = [secret, secret_data]
   }
 }
 
@@ -103,9 +108,4 @@ resource "google_secret_manager_secret_iam_member" "backend_accessor" {
 
   # References backend module's service account output dynamically
   member = "serviceAccount:${module.compute.service_account_email}"
-}
-
-moved {
-  from = module.creative_studio_platform.google_storage_bucket.genmedia
-  to   = google_storage_bucket.genmedia
 }

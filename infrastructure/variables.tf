@@ -31,7 +31,8 @@ variable "apis_to_enable" {
     "servicenetworking.googleapis.com", # Required for Private VPC Peering (Cloud SQL)
     "sqladmin.googleapis.com",          # Required for Cloud SQL instance management
     "secretmanager.googleapis.com",     # Required for application secret management
-    "vpcaccess.googleapis.com"          # Required for Serverless Direct VPC routing
+    "vpcaccess.googleapis.com",         # Required for Serverless Direct VPC routing
+    "cloudscheduler.googleapis.com"     # Required for scheduled Cloud Run minScale toggles
   ]
 }
 
@@ -66,6 +67,7 @@ variable "frontend_secrets" {
 variable "resource_prefix" {
   type        = string
   description = "Standard naming prefix assigned to the deployment."
+  default     = "cs"
 }
 
 variable "cloud_run_cidr" {

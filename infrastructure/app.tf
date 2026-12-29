@@ -22,9 +22,9 @@ module "compute" {
 
   # The deployment script dynamically sets this value (e.g., "latest" or "v1.2.0")
   app_version           = var.app_version
-  service_name          = "${var.resource_prefix}-${var.environment}-backend"
-  cpu                   = "2"
-  memory                = "8Gi"
+  service_name          = local.backend_service_name
+  cpu                   = "1"
+  memory                = "4Gi"
   scaling_min_instances = 1
 
   # Direct VPC routing configurations
@@ -41,17 +41,23 @@ module "compute" {
   secret_ids = var.application_secrets
 
   container_env_vars = {
-    PROJECT_ID               = var.project_id
-    REGION                   = var.region
-    DB_NAME                  = module.database.database_name
-    DB_USER                  = module.database.user_name
-    INSTANCE_CONNECTION_NAME = module.database.instance_connection_name
-    GENMEDIA_BUCKET          = google_storage_bucket.genmedia.name
-    AGENT_LOCATION           = var.agent_location != "" ? var.agent_location : var.region
-    WORKFLOWS_LOCATION       = var.region
-    BACKEND_URL              = local.backend_url
-    WORKFLOWS_EXECUTOR_URL   = "${local.backend_url}/api/workflows-executor"
-    SIGNING_SA_EMAIL         = google_service_account.bucket_reader_sa.email
+    PROJECT_ID                     = var.project_id
+    REGION                         = var.region
+    ENVIRONMENT                    = var.environment
+    LOG_LEVEL                      = "INFO"
+    GOOGLE_CLOUD_LOCATION          = "global"
+    ADMIN_USER_EMAIL               = "pedro.carraro@tramontina.com"
+    CORS_ORIGINS                   = jsonencode(["https://${google_firebase_hosting_site.frontend.site_id}.web.app"])
+    IDENTITY_PLATFORM_ALLOWED_ORGS = ""
+    DB_NAME                        = module.database.database_name
+    DB_USER                        = module.database.user_name
+    INSTANCE_CONNECTION_NAME       = module.database.instance_connection_name
+    GENMEDIA_BUCKET                = google_storage_bucket.genmedia.name
+    AGENT_LOCATION                 = var.agent_location != "" ? var.agent_location : var.region
+    WORKFLOWS_LOCATION             = var.region
+    BACKEND_URL                    = local.backend_url
+    WORKFLOWS_EXECUTOR_URL         = "${local.backend_url}/api/workflows-executor"
+    SIGNING_SA_EMAIL               = google_service_account.bucket_reader_sa.email
   }
 
   runtime_secrets = {

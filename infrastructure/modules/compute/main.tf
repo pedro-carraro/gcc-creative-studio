@@ -112,13 +112,24 @@ resource "google_cloud_run_v2_service" "backend" {
   }
 
   lifecycle {
-    ignore_changes = [template[0].containers[0].image, client, client_version]
+    ignore_changes = [
+      name,
+      custom_audiences,
+      template[0].containers[0].image,
+      template[0].scaling[0].min_instance_count,
+      client,
+      client_version,
+    ]
   }
 }
 
 resource "google_service_account" "run_sa" {
   account_id   = "${var.resource_prefix}-${var.environment}-run"
   display_name = "SA for ${var.service_name} (${var.environment}) Runtime"
+
+  lifecycle {
+    ignore_changes = [account_id, display_name]
+  }
 }
 
 resource "google_project_iam_member" "run_sa_project_bindings" {

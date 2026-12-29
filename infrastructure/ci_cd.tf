@@ -11,6 +11,10 @@ resource "google_cloudbuildv2_repository" "source_repo" {
 resource "google_service_account" "trigger_sa" {
   account_id   = "${var.resource_prefix}-trig-sa"
   display_name = "Cloud Build Trigger Service Account"
+
+  lifecycle {
+    ignore_changes = [account_id, display_name]
+  }
 }
 
 # Give the trigger SA permission to deploy to Cloud Run
@@ -99,6 +103,10 @@ resource "google_cloudbuild_trigger" "frontend_trigger" {
   }
 
   included_files = ["frontend/**"]
+
+  lifecycle {
+    ignore_changes = [name]
+  }
 }
 
 # --- Backend Trigger ---

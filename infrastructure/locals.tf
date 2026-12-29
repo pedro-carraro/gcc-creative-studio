@@ -3,8 +3,10 @@ data "google_project" "project" {
 }
 
 locals {
+  backend_service_name = "cstudio-be"
+
   # Cloud Run's deterministic URL: https://<service>-<project_number>.<region>.run.app
   # Built from plan-time values because module.compute.service_uri cannot be fed back
   # into the same module's env vars without a dependency cycle.
-  backend_url = "https://${var.resource_prefix}-${var.environment}-backend-${data.google_project.project.number}.${var.region}.run.app"
+  backend_url = "https://${local.backend_service_name}-${data.google_project.project.number}.${var.region}.run.app"
 }

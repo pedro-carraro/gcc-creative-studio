@@ -30,6 +30,8 @@ terraform {
   backend "gcs" {
     # Left empty intentionally.
     # Filled dynamically via -backend-config during 'init'    
+    bucket = "tra-com-creative-studio-cstudio-com-tfstate"
+    prefix = "infra/com/state"
   }
 }
 
